@@ -1,0 +1,61 @@
+# LMC2: the Light My Cells 2 experiment (the data the final submission is judged on). A copy of
+# configs/pix2pix_equivariant/preprocessing.yaml unchanged.
+#
+# pix2pix equivariant: which pairs, and how they become patches (as the baseline, with 257 px patches). Shared by every organelle of the experiment; an
+# organelle file (nucleus.yaml, ...) can override any setting, and its rules are added after these.
+# All settings and their meaning: src/training/config.py.
+
+# which pairs
+studies: []                     # e.g. [24, 28, 30]; empty = every study with targets of the organelle
+modalities: []                  # e.g. [BF]; empty = all
+z_mode: all                     # all | middle | best (the organisers' best focus, else the sharpest slice)
+max_defocus_um: 0.0             # e.g. 2.0: train only on slices within 2 µm of the target's focal plane
+
+# normalisation and scale
+norm_lo: 1.0                    # percentile normalisation of each whole image
+norm_hi: 99.8
+norm_from_catalog: true         # stored percentiles: same normalisation, reads only the TIFF strips it needs
+pixel_size_um: 0.0              # e.g. 0.1: one pixel size for all studies (theirs: 0.05-0.33 µm)
+
+# tiles and patches
+train_tile: 512
+train_stride: 512
+patch_size: 257                 # 2^8 + 1: every stride-2 level stays odd, so 90° rotations are exact
+fg_thresh: 0.15                 # a tile is kept if at least min_fg of its target pixels are above fg_thresh
+min_fg: 0.02
+patches_per_image: 1            # 16 patches per batch, each from another image (training.yaml)
+augment: true                   # flips and 90° rotations (a no-op for the D4-equivariant networks)
+# augmentation for unseen microscopes (preprocessing/augment.py), each applied with probability aug_p; 0 = off
+aug_p: 0.5
+aug_scale: 0.0                  # zoom (input and targets): log s ~ U(+-aug_scale); 0.4 = 0.67x-1.49x (pixel sizes)
+aug_blur: 0.0                   # input only: Gaussian sigma ~ U(0, aug_blur) px (defocus, a lower NA)
+aug_contrast: 0.0               # input only: contrast x e^u, u ~ U(+-aug_contrast)
+aug_brightness: 0.0             # input only: + U(+-aug_brightness) (input in [0, 1])
+aug_gamma: 0.0                  # input only: x^(e^u), u ~ U(+-aug_gamma)
+aug_noise: 0.0                  # input only: Gaussian noise, std ~ U(0, aug_noise)
+
+# Families: own groupings of messy text, usable wherever a name is (rules, split, balance_by, eval_group_by).
+# Built in: cell_type, vendor, label_kind. See any name's values with
+#   python3 -m preprocessing.split --config configs/pix2pix_baseline/nucleus.yaml --dataset lmc1 --values cell_type
+families: {}
+# families:
+#   cell_group: {from: cell_line, epithelial: "hela|mdck|t24", liver: hep3b, bone: u2os}
+
+# Rules: a condition on the catalog's metadata and what to do with the pairs it matches. The condition is
+#   match: {name: pattern}   a word or regular expression found in the value, ignoring case (lists: any of)
+#   where: <SQL>             any SQL over the columns of the train_pairs view (see src/preprocessing/rules.py)
+# Actions: exclude (before the split), drop_from (after it), weight, or other settings (norm_lo, norm_hi,
+# fg_thresh, min_fg, pixel_size_um, augment). In order; an unknown value never matches.
+rules:
+  - name: blank images and dark frames      # all-zero images (study 29), dark frames (study 26): nothing to learn
+    where: input_std = 0 OR target_std = 0 OR input_p99_8 - input_p1 < 25 OR target_p99_8 - target_p1 < 25
+    drop_from: [train, val, test]           # after the split, so the split doesn't move
+  # - name: fluorescent proteins are dimmer than dyes
+  #   match: {label_kind: fluorescent protein}
+  #   fg_thresh: 0.08
+  # - name: far from the target's focal plane: train on them half as often
+  #   where: abs(defocus_um) > 3
+  #   weight: 0.5
+  # - name: sharp slices only for training
+  #   where: input_sharpness < 1000
+  #   drop_from: [train]

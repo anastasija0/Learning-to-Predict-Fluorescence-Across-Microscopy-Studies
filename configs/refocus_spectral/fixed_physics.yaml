@@ -1,0 +1,16 @@
+# refocus spectral -> ablation: the propagator frozen at paraxial Fresnel (no learned α, no MLP). As joint.yaml.
+# Run: python3 -m training.train --config configs/refocus_spectral/fixed_physics.yaml --dataset lmc1 --init-from runs/<run>
+# with a pretrain run of the same setting: pretrain_fixed_physics.yaml (CV: scripts/cv_lmc1_steps.sh
+# spectral-ablation)
+
+run:
+  run_name: refocus_sp_fixed_physics
+training:
+  stage: joint
+refocus:
+  fixed_physics: true
+data:
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
+
+split:
+  pin: {train: [25, 26]}        # as pix2pix_equivariant/all.yaml: the same split

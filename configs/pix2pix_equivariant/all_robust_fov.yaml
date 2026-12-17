@@ -1,0 +1,29 @@
+# pix2pix equivariant -> all four organelles, split by FIELD OF VIEW: all_fov.yaml plus all_robust.yaml's balanced
+# training mix and augmentation. Its CV compares fold by fold with all_fov.yaml's (the same split and folds):
+#   bash scripts/cv_lmc1_steps.sh robust-fov         (FOLDS=k: one fold per job)
+# Every study is in train, val and test here, so this measures what the mix and the augmentation cost or gain on
+# microscopes the model knows; all_robust.yaml (study split) what they do on microscopes it doesn't.
+
+run:
+  run_name: pix2pix_eq_all_robust_fov
+data:
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
+
+split:
+  group_by: fov                 # as all_fov.yaml
+  stratify_by: [study]
+  pin: {}
+
+training:                       # as all_robust.yaml
+  study_balance: sqrt
+  balance_by: [study]
+  organelle_balance: sqrt
+
+preprocessing:                  # as all_robust.yaml
+  aug_p: 0.5
+  aug_scale: 0.4
+  aug_blur: 1.5
+  aug_contrast: 0.3
+  aug_brightness: 0.1
+  aug_gamma: 0.3
+  aug_noise: 0.03

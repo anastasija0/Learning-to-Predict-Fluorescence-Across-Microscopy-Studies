@@ -1,0 +1,44 @@
+# refocus spectral: refocusing in the latent space (src/model/refocus.py) with the spectral operator.
+# The encoder's features carry a representation of the defocus group: refocusing by δ µm is R(δ). Spectral
+# operator: each pair of whole regular fields is a complex field a + ib, propagated as Fresnel propagation is, by a
+# radial Fourier multiplier exp(i·δ·ω_j(|f|)) with ω_j(|f|) = α_j |f|² + MLP(|f|)_j on a physical frequency grid
+# (cycles/µm, from each image's pixel size), starting from paraxial Fresnel α = −πλ/n (the MLP starts at zero). A bright-field decoder D_BF
+# learns to predict another slice of the stack from R(δ)·E(I_z); the fluorescence decoder sees R(−z)·E(I_z), the
+# features rotated back to the best focus (z: the true offset during teacher forcing, then the focus head's ẑ).
+# Prediction: E -> ẑ -> R(−ẑ) -> D_fluo.
+#
+# z is measured from the transmitted-light best focus (organisers' best_focus tables); where it is unknown
+# (LMC1 studies 26-30, half of 25) the focus loss and teacher forcing leave the slice out. Studies with the 1.0 µm
+# placeholder z step (1, 5, 6, 7, 25, 26) count in slices times a learned µm-per-slice scale.
+
+enabled: true
+operator: spectral              # spectral | pointwise
+rotate_skips: true              # rotate every level, skips included (false: only the bottleneck; an ablation)
+inv_frac: 0.25                  # share of each level's fields left unrotated (ω = 0)
+omega_min: 0.1                  # (pointwise only)
+omega_max: 3.0
+pad_frac: 0.125                 # reflect padding of each side before the FFT, the same on all sides
+wavelength_um: 0.55             # λ and n of the physics' ω: α = −πλ/n
+refractive_index: 1.33
+spectral_exact: false           # true: non-paraxial 2π(sqrt((n/λ)² − f²) − n/λ), evanescent frequencies zeroed
+fixed_physics: false            # true: ω frozen at the physics' (the learned-vs-fixed propagator ablation)
+spectral_per_level: false       # one ω function per level instead of one shared (physical units make one enough)
+spectral_hidden: 16             # the MLP correction of ω
+alpha_jitter: 0.0               # relative random spread of the initial α per pair
+unknown_pixel_um: 0.1           # inputs without a pixel size (8% of LMC1's pairs, mostly study 27): a learned one
+spectral_warn: 0.1              # warn when mean |ω| falls below this share of the physics'
+p0: 0.1                         # chance that the second slice is the input itself (δ = 0)
+teacher_forcing_steps: 5000     # steps that rotate the fluorescence features back by the true z
+detach_zhat: true               # no gradient from the fluorescence loss into ẑ
+lambda_refocus: 100.0           # L1 + w_ssim (1 - SSIM) of the refocused bright field (as lambda_l1 for fluorescence)
+w_ssim: 1.0
+lambda_focus: 1.0               # SmoothL1(ẑ, z) in µm, where z is known
+lambda_cons: 0.0                # latent consistency ||R(δ)E(I_z) - E(I_z+δ)||² (off)
+modality_film: false            # per-field scale and bias from the modality in E and D_BF
+bf_width: 0.5                   # D_BF fields relative to D_fluo's
+focus_hidden: 64
+placeholder_z_steps: [1.0]      # z steps taken as unknown
+unit_scale_init: 0.3            # their initial µm per slice (the known steps' median is about 0.26)
+omega_warn: 0.02                # (pointwise only)
+val_stacks: 8                   # diagnostics every validation: refocusing within 8 validation stacks,
+val_slices: 5                   # 5 slices each (with the best focus)

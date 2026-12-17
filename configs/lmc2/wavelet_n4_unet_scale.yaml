@@ -1,0 +1,21 @@
+# LMC2 screening: D4 U-Net with multiscale Haar energy and physical scale normalization.
+#   ARCHS=unet bash scripts/cv_lmc2.sh wavelet_n4_unet_scale
+
+run:
+  run_name: lmc2_wavelet_n4_unet_scale
+
+data:
+  dataset: lmc2
+  data_backend: lmdb
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
+
+model:
+  arch: unet
+  loss_l1: 1.0
+  loss_ssim: 1.0
+  loss_pcc: 1.0
+
+preprocessing:
+  wavelet_mode: energy
+  wavelet_levels: [1, 2, 3, 4]
+  pixel_size_um: 0.13

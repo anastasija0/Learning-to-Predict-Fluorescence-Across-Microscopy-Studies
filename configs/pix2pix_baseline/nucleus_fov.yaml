@@ -1,0 +1,18 @@
+# pix2pix baseline -> Nucleus, split by FIELD OF VIEW instead of by study.
+# Run: python3 -m training.train --config configs/pix2pix_baseline/nucleus_fov.yaml
+# Everything as nucleus.yaml except the split: each study's fields of view are divided 70 / 15 / 15, so every study,
+# and so every modality, is 70 / 15 / 15 in train / val / test. The scores are on new fields of view of studies
+# the model trained on: higher than the study split's, and an answer to another question ("known labs" vs "a new
+# lab"). Report both. For another organelle, the same two settings as flags on its file (its pins, which name
+# studies, are then ignored):
+#   --split-group-by fov --split-stratify-by study
+
+run:
+  run_name: nucleus_fov
+data:
+  organelles: [Nucleus]
+
+split:
+  group_by: fov                 # the unit kept whole: one field of view (all its z-slices)
+  stratify_by: [study]          # each study split by the ratios on its own: every study in every set
+  pin: {}                       # no giant studies pinned to train: they are divided like the others

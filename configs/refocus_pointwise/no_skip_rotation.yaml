@@ -1,0 +1,17 @@
+# refocus pointwise -> ablation: only the bottleneck turns (refocus.rotate_skips: false), so unrefocused detail
+# can reach the decoders through the skips. Otherwise as joint.yaml.
+# Run: python3 -m training.train --config configs/refocus_pointwise/no_skip_rotation.yaml --dataset lmc1 --init-from runs/<run>
+# with a pretrain run of the same setting: pretrain_no_skip_rotation.yaml (CV: scripts/cv_lmc1_steps.sh
+# pointwise-ablation)
+
+run:
+  run_name: refocus_pw_no_skip_rotation
+training:
+  stage: joint
+refocus:
+  rotate_skips: false
+data:
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
+
+split:
+  pin: {train: [25, 26]}        # as pix2pix_equivariant/all.yaml: the same split

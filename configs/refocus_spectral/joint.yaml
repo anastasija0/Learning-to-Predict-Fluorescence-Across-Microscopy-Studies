@@ -1,0 +1,12 @@
+# refocus spectral -> stage 2: everything, all four organelles, from the pretrained refocusing.
+# Run: python3 -m training.train --config configs/refocus_spectral/joint.yaml --dataset lmc1 --init-from runs/<pretrain run>
+
+run:
+  run_name: refocus_sp_joint
+training:
+  stage: joint
+data:
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
+
+split:
+  pin: {train: [25, 26]}        # as pix2pix_equivariant/all.yaml: the same split

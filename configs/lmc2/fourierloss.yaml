@@ -1,0 +1,19 @@
+# LMC2 screening, V: loss.yaml with the complex Fourier loss of branch feat/vqgan (src/model/spectral.py; its
+# vqgan_eq_fourier50 run: L1 + SSIM + PCC + 0.1 complex Fourier). It compares the Hann-windowed spectra as complex
+# numbers, phase included, with log-amplitude rings: fine detail counts as much as coarse shape. On real targets a
+# sigma = 4 px blur costs 0.54 of the "nothing predicted" penalty (L1: 0.08, SSIM: 0.20): against blur and haze, not
+# against missing organelles (it then prefers the median or the mean, as L1 + SSIM + PCC does). Here on the U-Net,
+# against loss.yaml; compare with fgdice (organelles) and their combination.
+#   bash scripts/cv_lmc2.sh fourierloss
+
+run:
+  run_name: lmc2_fourierloss
+data:
+  dataset: lmc2
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
+
+model:
+  loss_l1: 1.0
+  loss_ssim: 1.0
+  loss_pcc: 1.0
+  loss_complex_fourier: 0.1

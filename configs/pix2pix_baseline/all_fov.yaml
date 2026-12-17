@@ -1,0 +1,16 @@
+# pix2pix baseline -> all four organelles with one model, split by FIELD OF VIEW instead of by study.
+# Run: python3 -m training.train --config configs/pix2pix_baseline/all_fov.yaml   (--arch unet: the U-Net alone)
+# Everything as all.yaml except the split: each study's fields of view are divided 70 / 15 / 15 (and with
+# --split-folds K the train + val ones into K folds), so every study, and so every modality, is in every set. The
+# scores are on new fields of view of studies the model trained on ("known labs"), not on new studies: report
+# them next to the study split's. See nucleus_fov.yaml.
+
+run:
+  run_name: all_fov
+data:
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
+
+split:
+  group_by: fov                 # the unit kept whole: one field of view (all its z-slices)
+  stratify_by: [study]          # each study split by the ratios on its own: every study in every set
+  pin: {}                       # no giant studies pinned to train: they are divided like the others

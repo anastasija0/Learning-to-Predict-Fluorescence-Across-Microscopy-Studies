@@ -1,0 +1,25 @@
+# LMC2 screening, S: loss.yaml (L1 + SSIM + PCC) with the organelles weighted: L1 counts the target's foreground
+# pixels 5x (loss_fg_weight 4; the background still counts 1) and a soft Dice term compares the prediction's shapes
+# with the target's Otsu mask ("Spotlight", Kalinin et al. 2025; src/model/losses.py).
+# Why: SSIM is mostly background. On sparse targets the challenge's SSIM of a constant image is 0.46 (our models:
+# ~0.40-0.72), and where the network can't tell whether an organelle is there, L1 + SSIM + PCC is minimised by
+# leaving it out (python -m model.loss_check: with 40 % presence, the per-pixel median, i.e. most objects missing,
+# wins on 61 % of real target crops and drawing the objects on none). With fg x5 and Dice drawing them wins on
+# about half, and Dice alone pays 0.97 of the "nothing predicted" penalty for half of the objects missing (L1: 0.72,
+# SSIM: 0.63) but only 0.11 for a sigma = 4 px blur.
+# The evaluation also reports ssim_fg / ssim_bg / dice / fg_ratio (shape metrics) next to the challenge's columns.
+#   bash scripts/cv_lmc2.sh fgdice
+
+run:
+  run_name: lmc2_fgdice
+data:
+  dataset: lmc2
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
+
+model:
+  loss_l1: 1.0
+  loss_ssim: 1.0
+  loss_pcc: 1.0
+  loss_fg_weight: 4.0           # foreground 5x, background 1x
+  loss_dice: 0.5
+  dice_tau: 0.125               # sigmoid softness, a share of each target's foreground-background contrast

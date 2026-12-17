@@ -1,0 +1,70 @@
+/data/
+__pycache__/
+*.egg-info/
+/build/
+*.log
+/.venv/
+# notebooks stay local, except the EDA notebook of the report's data section, kept without its outputs
+/notebooks/*
+!/notebooks/lmc2_exploratory_data_analysis.ipynb
+/runs/
+/eda/
+# machine settings: each machine has its own .env (template: .env.example)
+.env
+.env.*
+!.env.example
+/team_notes/
+
+# reports, presentations and internal documents stay local
+/report/
+/presentation/
+reports/
+# in docs/ only the paper library is shared; everything else there is a local note or draft
+/docs/*
+!/docs/papers/
+# the paper library's PDFs and their texts: scripts/papers.py downloads them again from the cards
+/docs/papers/**/*.pdf
+/docs/papers/**/*.txt
+/docs/papers/.lock
+
+# figures, images and documents, wherever they are written
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.bmp
+*.svg
+*.eps
+*.tif
+*.tiff
+*.webp
+*.pdf
+*.ppt
+*.pptx
+*.key
+*.odp
+*.doc
+*.docx
+*.odt
+# ...except the figures of the top README
+!/assets/*.png
+# LaTeX build files
+*.aux
+*.bbl
+*.blg
+*.out
+*.toc
+*.nav
+*.snm
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# challenge submission: only the container's code is shared, not its weights, test images or exported image
+/submissions/*/resources/
+/submissions/*/input/
+/submissions/*/output/
+/submissions/*/src/
+/submissions/docker_template_algorithm*/
+*.tar.gz
+*.tgz

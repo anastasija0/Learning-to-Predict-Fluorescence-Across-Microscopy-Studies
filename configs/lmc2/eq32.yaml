@@ -1,0 +1,13 @@
+# LMC2 screening, E: ref.yaml with networks twice as wide (32 fields: 40.8M parameters, ~4x the convolution work
+# of a step). LMC2 has ~3x LMC1's studies: does capacity pay now?
+#   bash scripts/cv_lmc2.sh eq32         (PER_GPU=1 if two 32-field runs don't fit on one GPU)
+
+run:
+  run_name: lmc2_eq32
+data:
+  dataset: lmc2
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
+
+model:
+  eq_fields: 32
+  eq_d_fields: 32

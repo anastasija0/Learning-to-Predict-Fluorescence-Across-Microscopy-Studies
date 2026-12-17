@@ -1,0 +1,19 @@
+# LMC2 screening, N2: loss.yaml with D4-symmetrized Haar approximation, axial and diagonal detail maps.
+#   bash scripts/cv_lmc2.sh wavelet_n2
+
+run:
+  run_name: lmc2_wavelet_n2
+data:
+  dataset: lmc2
+  data_backend: lmdb
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
+
+model:
+  arch: pix2pix
+  loss_l1: 1.0
+  loss_ssim: 1.0
+  loss_pcc: 1.0
+
+preprocessing:
+  wavelet_mode: details
+  wavelet_levels: [1]

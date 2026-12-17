@@ -1,0 +1,21 @@
+# LMC2 screening, N: loss.yaml (L1 + SSIM + PCC) with Fourier amplitude mixing of the input (preprocessing/augment.py
+# fourier_mix; FDA, Yang & Soatto 2020; FACT, Xu et al. 2021; FedDG, Liu et al. 2021): with probability aug_p, the
+# low frequencies of a patch's amplitude spectrum moved towards another patch's of the batch (another image, mostly
+# another study), the phase kept. The scores swing more between studies than between organelles (validation nucleus
+# PCC 0.27-0.91): the "style" of a microscope is what the model should stop depending on.
+#   ARCHS=pix2pix bash scripts/cv_lmc2.sh fourier
+
+run:
+  run_name: lmc2_fourier
+data:
+  dataset: lmc2
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
+
+model:
+  loss_l1: 1.0
+  loss_ssim: 1.0
+  loss_pcc: 1.0
+preprocessing:
+  aug_p: 0.5                    # half of the patches
+  aug_fourier: 0.5              # mixing weight ~ U(0, 0.5)
+  aug_fourier_beta: 0.1         # |f| <= 0.1 cycles/px: illumination, background, contrast, coarse blur

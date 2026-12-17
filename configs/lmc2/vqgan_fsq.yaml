@@ -1,0 +1,49 @@
+# LMC2 screening, Re: vqgan_bn03.yaml on FSQ (Mentzer et al. 2023) instead of the codebook: the plain
+# control of vqgan_eq: the baseline the built-in equivariance has to beat.
+#   bash scripts/cv_lmc2.sh vqgan_fsq
+# LPIPS needs the VGG16 weights: on the RCP server in LMC_TORCH_HOME (.env: /mnt/lib/scratch/gduric/torch_home,
+# /scratch/gduric/torch_home in pods); elsewhere python -m model.perceptual once on a machine with internet.
+
+run:
+  run_name: lmc2_vqgan_fsq
+data:
+  dataset: lmc2
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
+
+model:
+  arch: vqgan
+  equivariant: false            # the VQGAN's networks are plain convolutions
+  loss_l1: 1.0                  # loss.yaml's reconstruction loss
+  loss_ssim: 1.0
+  loss_pcc: 1.0
+  ndf: 64                       # the PatchGAN of pix2pix (70x70, 2.8M parameters)
+  d_layers: 3
+  gan_mode: vanilla             # Esser et al. eq. 5: log D(x) + log(1 - D(x^))
+preprocessing:
+  patch_size: 256               # divisible by f = 4 (257 is for the equivariant networks)
+training:
+  beta1: 0.5                    # Adam, as pix2pix and VQGAN
+
+vq:
+  ch: 64                        # widths 64 / 128 / 256 over the three levels: 14.4M parameters (VQGAN's 128: 56.1M);
+                                # ~10x the plain U-Net's forward time per patch (full-resolution residual blocks)
+  ch_mult: [1, 2, 4]            # two downsamplings: f = 4, a 64 x 64 grid of codes for a 256 px patch
+  res_blocks: 2                 # residual blocks per level (the decoder has 3)
+  attention: true               # one self-attention block in the middle of the encoder and of the decoder
+  norm: batch                   # running statistics at prediction: no per-tile normalisation (vqgan.yaml: group)
+  dropout: 0.0
+  z_channels: 64
+  quantizer: fsq                # as vqgan_eq's: the two differ only in the equivariance (vqgan_bn03: vq)
+  codebook_size: 8192
+  code_dim: 32                  # factorised, l2-normalised codes (Yu et al. 2021): more of the codebook in use
+  l2_norm: true
+  beta: 0.25                    # commitment weight (VQ-VAE, ViT-VQGAN)
+  ema: 0.0                      # 0.99: codes as moving averages (VQ-VAE appendix) instead of the codebook loss
+  estimator: rotation           # the rotation trick (Fifty et al. 2024) | ste (straight-through)
+  fsq_levels: [8, 8, 8, 6, 5]   # fsq only: ~2^14 implicit codes (Mentzer et al. Table 1)
+  codebook_weight: 1.0
+  lpips: 1.0                    # the perceptual term (Zhang et al. 2018); 0 = none
+  disc_weight: 0.3              # the GAN term, times the adaptive lambda (vqgan.yaml: 1.0)
+  disc_start: 5                 # epochs before the GAN term and the discriminator start
+  adaptive: true
+  disc_conditional: true        # the discriminator also sees the input, as pix2pix's

@@ -1,0 +1,23 @@
+# LMC2 screening, C: ref.yaml with the organelle balance and the augmentation for unseen microscopes (as
+# configs/pix2pix_equivariant/all_robust.yaml on LMC1). LMC2 has tubulin and actin in 34 and 46 studies (LMC1: 8, 3),
+# so the balance matters less than there; the augmentation (zoom for other pixel sizes, contrast, blur, noise) is
+# the question.
+#   bash scripts/cv_lmc2.sh robust
+
+run:
+  run_name: lmc2_robust
+data:
+  dataset: lmc2
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
+
+training:
+  organelle_balance: sqrt       # study_balance sqrt as ref
+
+preprocessing:
+  aug_p: 0.5                    # each augmentation below on half of the patches
+  aug_scale: 0.4                # zoom 0.67x-1.49x (LMC2's pixel sizes: 0.05-0.33 µm)
+  aug_blur: 1.5                 # input only: defocus, a lower NA
+  aug_contrast: 0.3
+  aug_brightness: 0.1
+  aug_gamma: 0.3
+  aug_noise: 0.03

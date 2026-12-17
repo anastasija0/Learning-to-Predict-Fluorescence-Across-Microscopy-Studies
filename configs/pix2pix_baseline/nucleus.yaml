@@ -1,0 +1,19 @@
+# pix2pix baseline -> Nucleus. Run: python3 -m training.train --config configs/pix2pix_baseline/nucleus.yaml
+# The section files of this folder are read first; settings here win, rules here are added after theirs.
+#
+# LMC1: 29 studies (BF 10, PC 8, DIC 11), 51.6k pairs; studies 25 (52%) and 26 (25%) are most of it.
+# Labels: Hoechst, SiR-DNA, DRAQ5, DAPI (DNA dyes), H2B-GFP / H2B-mCherry (fluorescent proteins).
+
+run:
+  run_name: nucleus
+data:
+  organelles: [Nucleus]
+
+split:
+  pin: {train: [25, 26]}        # 78% of the images: always train, so the rest can be split 70 / 15 / 15
+
+# preprocessing:
+#   rules:
+#     - name: fluorescent-protein nuclei are dimmer than DNA dyes
+#       where: label IN ('h2b-gfp', 'mcherry-h2b')
+#       fg_thresh: 0.08

@@ -1,0 +1,16 @@
+# pix2pix baseline -> Actin. Run: python3 -m training.train --config configs/pix2pix_baseline/actin.yaml
+# The section files of this folder are read first; settings here win, rules here are added after theirs.
+#
+# LMC1: only 3 studies (3: BF myoblasts, STED; 5 and 6: PC muscle fibres), 313 pairs. Split by study, a
+# test set would be a single study: train on two, validate on the third, and the final evaluation scores
+# that validation study (optimistic: it also picked the checkpoint). LMC2 adds studies: then use a test set.
+
+run:
+  run_name: actin
+data:
+  organelles: [Actin]
+
+split:
+  ratios: {train: 0.67, val: 0.33, test: 0.0}
+  stratify_by: []               # 3 studies: nothing to stratify
+  balance: groups               # two studies train, one validates

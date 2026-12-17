@@ -1,0 +1,21 @@
+# pix2pix equivariant, 32 fields -> all four organelles, split by FIELD OF VIEW: all_fov.yaml with all_eq32.yaml's
+# networks (generator 40.8M parameters, discriminator 2.07M). The reference of all_robust_fov_eq32.yaml; against
+# runs/cv_eq16_all_lmc1_fov_5fold (all_fov.yaml) it measures what the width alone gives on known studies.
+#   bash scripts/cv_lmc1_eq32.sh equivariant-fov    (FOLDS=k: one fold per job)
+
+run:
+  run_name: pix2pix_eq32_all_fov
+data:
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
+
+split:                          # as all_fov.yaml
+  group_by: fov
+  stratify_by: [study]
+  pin: {}
+
+model:                          # as all_eq32.yaml
+  eq_fields: 32
+  eq_d_fields: 32
+
+training:
+  study_balance: none           # uniform fields of view, as all_fov.yaml

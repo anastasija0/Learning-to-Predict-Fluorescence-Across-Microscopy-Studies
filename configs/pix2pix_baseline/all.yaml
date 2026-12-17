@@ -1,0 +1,17 @@
+# pix2pix baseline -> all four organelles with one model: one output channel each.
+# Run: python3 -m training.train --config configs/pix2pix_baseline/all.yaml
+# The section files of this folder are read first; settings here win, rules here are added after theirs.
+#
+# No field of view has all four targets (LMC1: nucleus + mitochondria 35k input slices, nucleus only 13k,
+# nucleus + tubulin 2k, mitochondria only 0.8k, ...): a missing target masks its channel, so the losses only use
+# the targets a slice has. The best checkpoint is the one with the best validation SSIM averaged over the
+# organelles; validation and evaluation also report each organelle.
+
+run:
+  run_name: all
+data:
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
+
+split:
+  pin: {train: [25, 26]}        # the two giant studies always train (27 lands in train anyway); on LMC1 this
+                                # puts 7 studies in val and 8 in test, with actin and tubulin in every set

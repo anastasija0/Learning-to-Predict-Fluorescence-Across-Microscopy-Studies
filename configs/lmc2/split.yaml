@@ -1,0 +1,20 @@
+# LMC2: train / val / test by study. Groups (whole studies) never cross sets, so every score is on microscopes and
+# cells the model never trained on; each modality is split by the ratios on its own. Preview without training:
+#   python3 -m preprocessing.split --config configs/lmc2/ref.yaml --dataset lmc2 --split-folds 5
+#
+# Chosen on the LMC2 catalog (2026-12-03; 87 studies, the five giants pinned to train), against counting the ratios
+# in images or sqrt(images): counting studies gives the test set 11 studies with every organelle in several of them
+# (nucleus 9, mitochondria 6, tubulin 6, actin 5) and every modality (BF 4, PC 3, DIC 4); counted in images, tubulin
+# was in 3 test studies and DIC in 2. The test set is the same in every fold; the folds deal the other 71 studies
+# (the five pinned always train).
+
+ratios: {train: 0.7, val: 0.15, test: 0.15}
+group_by: study
+stratify_by: [modality]         # BF, PC and DIC each split by the ratios
+balance: groups                 # the ratios count studies (of the groups not pinned)
+pin: {train: [25, 26, 27, 74, 75]}   # the giant studies (644, 587, 197, 98, 98 fields of view: 69% of the inputs)
+                                # always train: in a test or validation set one of them would be most of it
+shuffle: true                   # random assignment, seeded: one of the best-balanced of many tries
+seed: 42
+folds: 0                        # K-fold CV: scripts/cv_lmc2.sh passes --folds 5
+fold: 0

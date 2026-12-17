@@ -1,0 +1,15 @@
+# LMC2 screening, B: ref.yaml with SSIM and Pearson terms in the loss (L1 + (1 - SSIM) + (1 - PCC), equal weights).
+# The challenge scores SSIM and PCC on every organelle, after normalising each image by its own percentiles, which
+# L1 alone doesn't see; L1 stays for MAE, E_dist and C_dist (6 of the 14 columns). Against ref: is there a trade-off?
+#   bash scripts/cv_lmc2.sh loss
+
+run:
+  run_name: lmc2_loss
+data:
+  dataset: lmc2
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
+
+model:
+  loss_l1: 1.0
+  loss_ssim: 1.0
+  loss_pcc: 1.0

@@ -1,0 +1,21 @@
+# refocus spectral -> stage 1 of the fixed_physics ablation: pretrain.yaml with ω frozen at the physics' (no
+# learned α, no MLP). fixed_physics.yaml must start from this, not from pretrain.yaml: its operator has no learned
+# parameters, so it can't load a learned one.
+# Run: python3 -m training.train --config configs/refocus_spectral/pretrain_fixed_physics.yaml --dataset lmc1
+# In a CV: bash scripts/cv_lmc1_steps.sh spectral-ablation
+
+run:
+  run_name: refocus_sp_pretrain_fixed_physics
+training:
+  stage: pretrain_refocus
+  epochs: 20                    # shorter than joint: only E, R, D_BF and the focus head learn here
+  epochs_decay: 10
+validation:
+  early_stop_patience: 5        # on the validation refocus L1 (the refocused bright field), in the decay phase
+refocus:
+  fixed_physics: true
+data:
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
+
+split:
+  pin: {train: [25, 26]}        # as pix2pix_equivariant/all.yaml: the same split

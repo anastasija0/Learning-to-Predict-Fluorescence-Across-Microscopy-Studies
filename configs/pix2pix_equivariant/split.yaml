@@ -1,0 +1,17 @@
+# pix2pix equivariant (as the baseline): train / val / test. Groups (whole studies) never cross sets; each stratum is split by the
+# ratios on its own. The giant studies differ per organelle: they are pinned in the organelle files.
+# See src/preprocessing/split.py; preview without training:
+#   python3 -m preprocessing.split --config configs/pix2pix_equivariant/nucleus.yaml --dataset lmc1
+
+ratios: {train: 0.7, val: 0.15, test: 0.15}
+group_by: study                 # scores are on microscopes and cells the model never trained on
+stratify_by: [modality]         # BF, PC and DIC each split by the ratios; also e.g. [modality, cell_type]
+balance: images                 # the ratios count images (of the groups not pinned)
+pin: {}                         # groups placed first, outside the ratios: per organelle
+# A held-out domain: every study of a microscope vendor (or cell type, label kind, ...) is the test set:
+# ratios: {train: 0.85, val: 0.15, test: 0.0}
+# pin: {test: {vendor: zeiss}}  # names and values: python3 -m preprocessing.split ... --values vendor
+shuffle: true                   # random assignment, seeded: one of the best-balanced of many tries
+seed: 42
+folds: 0                        # K-fold CV: scripts/cv_lmc1_steps.sh passes --folds 5 (the same folds as
+fold: 0                         # the baseline's CV: same split settings and seed)

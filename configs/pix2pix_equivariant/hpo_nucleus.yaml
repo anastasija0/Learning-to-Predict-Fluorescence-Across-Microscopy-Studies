@@ -1,0 +1,30 @@
+# pix2pix equivariant -> Nucleus: a hyperparameter search (python -m training.hpo, src/training/hpo.py).
+# The section files of this folder are read first, as for nucleus.yaml; settings here win. A value `opt` (or
+# opt(low, high[, log][, step=s]), opt[a, b, ...]) is searched; everything else is fixed for every trial.
+#   python -m training.hpo --config configs/pix2pix_equivariant/hpo_nucleus.yaml --dataset lmc1 --trials 30 \
+#       --jobs 2 --gpus 0 1
+# Trials are scored on the whole validation images (validation.yaml: val_whole, best_metric ssim_pcc); the
+# search writes best.yaml in its folder: cross-validate that (training.cv --config <study>/best.yaml --folds 5).
+# Any setting can be marked in the section files too (training.yaml: lr: opt); training.train and training.cv
+# refuse a config with `opt` left in it.
+
+run:
+  run_name: pix2pix_eq_nucleus_hpo
+data:
+  organelles: [Nucleus]
+
+split:
+  pin: {train: [25, 26]}        # as nucleus.yaml: the same validation studies for every trial
+
+training:
+  epochs: 10                    # shorter than the real schedule (50 + 50): many trials, ranked early;
+  epochs_decay: 10              # the pruner stops the clearly worse ones after a quarter of these
+  samples_per_epoch: 4000
+  lr: opt                       # log-uniform 2e-5 .. 1e-3
+  beta1: opt[0.5, 0.9]
+
+model:
+  lambda_l1: opt(20.0, 300.0, log)
+  loss_ssim: opt(0.0, 1.0)      # mix 1 - SSIM into the reconstruction loss (L1 stays at its weight 1)
+  meta_features: opt[modality, pixel_size, objective_na, objective_mag, z_step]   # each in or out (FiLM)
+  meta_drop: opt(0.0, 0.4)

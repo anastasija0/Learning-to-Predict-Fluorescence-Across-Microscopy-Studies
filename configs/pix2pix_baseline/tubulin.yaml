@@ -1,0 +1,18 @@
+# pix2pix baseline -> Tubulin. Run: python3 -m training.train --config configs/pix2pix_baseline/tubulin.yaml
+# The section files of this folder are read first; settings here win, rules here are added after theirs.
+#
+# LMC1: only 8 studies (DIC 6, PC 1, BF 1), 2.9k pairs; the largest, 17 and 29, are 28% and 24%. The
+# experiment's 70 / 15 / 15 trains on 4-5 studies and leaves val 2 and test 1-2 (depending on the seed); with
+# 60 / 20 / 20 only 3 would train. LMC2 adds studies. Labels: SiR-Tubulin, TubulinTracker, GFP-tubulin,
+# anti-tubulin antibodies, and EB3-mCherry.
+
+run:
+  run_name: tubulin
+data:
+  organelles: [Tubulin]
+
+# preprocessing:
+#   rules:
+#     - name: EB3-mCherry marks only the growing tips of microtubules (comets), not the whole lattice
+#       where: label = 'eb3-cherry'
+#       exclude: true

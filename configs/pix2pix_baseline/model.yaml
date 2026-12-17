@@ -1,0 +1,24 @@
+# pix2pix baseline: the networks, as in the pix2pix paper (Isola et al., 2017).
+# The U-Net alone (same generator, reconstruction loss only: pix2pix without its GAN term) is --arch unet;
+# both side by side, or K-fold: python -m training.cv (see src/training/cv.py).
+
+arch: pix2pix                   # pix2pix | unet
+ngf: 64                         # generator width
+ndf: 64                         # discriminator width
+unet_depth: 0                   # 0 = log2(patch_size): a 1x1 bottleneck, unet_256 for 256 px patches
+d_layers: 3                     # 3 = 70x70 PatchGAN
+norm: batch                     # batch | instance
+dropout: true
+gan_mode: vanilla               # vanilla (BCE, as the paper) | lsgan
+lambda_l1: 100.0                # pix2pix: GAN loss + lambda_l1 * reconstruction loss
+
+# the reconstruction loss (both models): a weighted sum, over the real targets only (src/model/losses.py)
+loss_l1: 1.0                    # L1 (pix2pix paper, CARE)
+loss_l2: 0.0                    # MSE (fnet)
+loss_ssim: 0.0                  # 1 - SSIM; Zhao et al. 2017: loss_ssim 0.84 + loss_l1 0.16
+loss_pcc: 0.0                   # 1 - Pearson correlation
+meta_features: []               # the input's metadata the generator is conditioned on (FiLM), e.g. [modality,
+                                # pixel_size, objective_na, objective_mag, z_step]; [] = none. The list and how
+                                # much of the catalog has each: python -m preprocessing.metadata --dataset lmc1
+meta_hidden: 64                 # hidden units of the MLP from the metadata to FiLM's scales and biases
+meta_drop: 0.1                  # training: each value hidden at random (new microscopes, missing values)

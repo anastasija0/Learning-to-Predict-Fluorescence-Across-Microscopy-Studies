@@ -1,0 +1,19 @@
+# pix2pix equivariant -> Mitochondria. Run: python3 -m training.train --config configs/pix2pix_equivariant/mitochondria.yaml
+# The section files of this folder are read first; settings here win, rules here are added after theirs.
+#
+# LMC1: 22 studies (BF 8, PC 5, DIC 9), 37.1k pairs; study 25 is 73% of them, study 27 16% (26 has no
+# mitochondria). Labels: MitoTracker Red / Far Red / Green, Mito Red, Cyto-red, MitoGFP, and MISP-Cherry.
+
+run:
+  run_name: pix2pix_eq_mitochondria
+data:
+  organelles: [Mitochondria]
+
+split:
+  pin: {train: [25, 27]}        # 89% of the images: always train, so the rest can be split 70 / 15 / 15
+
+# preprocessing:
+#   rules:
+#     - name: MISP-Cherry, labelled Mitochondria (MISP isn't a mitochondrial marker: look at the images first)
+#       where: label = 'misp-cherry'
+#       exclude: true

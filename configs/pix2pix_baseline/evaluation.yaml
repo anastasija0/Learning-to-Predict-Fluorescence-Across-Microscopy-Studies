@@ -1,0 +1,17 @@
+# pix2pix baseline: final evaluation on whole images of the test set (the val set if there is none).
+
+eval_pairs: 100                 # images predicted whole (0 = all)
+eval_z_mode: middle             # all | middle | best
+eval_stride: 0                  # tile stride (0 = patch_size // 2 = 128): the overlap the window blends over
+eval_window: {name: hann, power: 0.5}   # how overlapping tiles are blended (python3 -m validation.windows lists
+                                # them all). Hann^0.5 (the sine window): a milder fall-off than plain hann, so more of
+                                # each tile counts: weight 0.70 / 0.38 at 64 / 96 px from a 256 px tile's centre
+                                # (hann: 0.50 / 0.15). Plain hann: eval_window: hann. Other choices, e.g. keep the
+                                # centre of each tile as predicted and blend only the margins:
+# eval_window: {name: tukey, alpha: 0.5}            # flat centre, cosine taper on the outer quarter of each side
+# eval_window: {name: planck, epsilon: 0.2}         # flat centre, smooth taper on the outer 20%
+# eval_window: {name: hann, flat: 0.4, power: 2}    # any window: a flat centre, steeper edges
+# eval_window: {name: gaussian, sigma: 0.3, shape: radial}
+eval_batch: 16
+save_predictions: 20            # predictions saved as TIFF + PNG panel
+eval_group_by: [study, modality, microscope, label, cell_line, pixel_size, defocus_band]

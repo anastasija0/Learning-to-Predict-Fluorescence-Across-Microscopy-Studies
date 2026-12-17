@@ -1,0 +1,32 @@
+# refocus pointwise: refocusing in the latent space (src/model/refocus.py).
+# The encoder's features carry a representation of the defocus group: refocusing by δ µm is R(δ), a rotation of
+# pairs of whole regular fields by ω·δ at every pixel and level (pointwise operator). A bright-field decoder D_BF
+# learns to predict another slice of the stack from R(δ)·E(I_z); the fluorescence decoder sees R(−z)·E(I_z), the
+# features rotated back to the best focus (z: the true offset during teacher forcing, then the focus head's ẑ).
+# Prediction: E -> ẑ -> R(−ẑ) -> D_fluo.
+#
+# z is measured from the transmitted-light best focus (organisers' best_focus tables); where it is unknown
+# (LMC1 studies 26-30, half of 25) the focus loss and teacher forcing leave the slice out. Studies with the 1.0 µm
+# placeholder z step (1, 5, 6, 7, 25, 26) count in slices times a learned µm-per-slice scale.
+
+enabled: true
+operator: pointwise             # pointwise (this branch)
+rotate_skips: true              # rotate every level, skips included (false: only the bottleneck; an ablation)
+inv_frac: 0.25                  # share of each level's fields left unrotated (ω = 0)
+omega_min: 0.1                  # initial ω (rad/µm) log-uniform in [omega_min, omega_max], times 4^-level
+omega_max: 3.0
+p0: 0.1                         # chance that the second slice is the input itself (δ = 0)
+teacher_forcing_steps: 5000     # steps that rotate the fluorescence features back by the true z
+detach_zhat: true               # no gradient from the fluorescence loss into ẑ
+lambda_refocus: 100.0           # L1 + w_ssim (1 - SSIM) of the refocused bright field (as lambda_l1 for fluorescence)
+w_ssim: 1.0
+lambda_focus: 1.0               # SmoothL1(ẑ, z) in µm, where z is known
+lambda_cons: 0.0                # latent consistency ||R(δ)E(I_z) - E(I_z+δ)||² (off)
+modality_film: false            # per-field scale and bias from the modality in E and D_BF
+bf_width: 0.5                   # D_BF fields relative to D_fluo's
+focus_hidden: 64
+placeholder_z_steps: [1.0]      # z steps taken as unknown
+unit_scale_init: 0.3            # their initial µm per slice (the known steps' median is about 0.26)
+omega_warn: 0.02                # warn when mean |ω|·4^level drops below this (collapse to focus invariance)
+val_stacks: 8                   # diagnostics every validation: refocusing within 8 validation stacks,
+val_slices: 5                   # 5 slices each (with the best focus)

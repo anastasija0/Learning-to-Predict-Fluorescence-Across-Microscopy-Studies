@@ -1,0 +1,20 @@
+# pix2pix equivariant, 32 fields -> all four organelles, split by study: all.yaml with networks twice as wide
+# (eq_fields 16 -> 32: the generator 10.2M -> 40.8M parameters, the discriminator 0.52M -> 2.07M; ~4x the
+# convolution work of a step). The reference of all_robust_eq32.yaml; against runs/cv_eq16_all_lmc1_study_5fold
+# (the same folds, the same draws of the tile store) it measures what the width alone gives.
+#   bash scripts/cv_lmc1_eq32.sh equivariant        (FOLDS=k: one fold per job)
+
+run:
+  run_name: pix2pix_eq32_all
+data:
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
+
+split:
+  pin: {train: [25, 26]}        # as all.yaml: the same folds
+
+model:
+  eq_fields: 32                 # 256 channels at the first level (x8 for D4); 37 = the baseline's 54.5M
+  eq_d_fields: 32               # the discriminator scaled alike: G / D stays ~20, the baseline's ratio
+
+training:
+  study_balance: none           # uniform fields of view, as cv_eq16_all trained (before 2026-12-03)

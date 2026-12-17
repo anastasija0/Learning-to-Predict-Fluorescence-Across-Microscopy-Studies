@@ -1,0 +1,21 @@
+# pix2pix equivariant -> all four organelles, split by FIELD OF VIEW instead of by study: the reference for
+# all_robust_fov.yaml, as all.yaml (runs/cv_eq16_all_lmc1_study_5fold) is all_robust.yaml's.
+#   bash scripts/cv_lmc1_steps.sh equivariant-fov    (FOLDS=k: one fold per job)
+# Everything as all.yaml except the split: each study's fields of view are divided 70 / 15 / 15 (with --folds 5 the
+# train + val ones into 5 folds), so every study, and so every microscope, is in every set. The scores are on new
+# fields of view of studies the model trained on ("known labs"), not on new studies (the baseline's all_fov.yaml).
+# The training mix is the one the study CV had (cv_eq16_all, before 2026-12-03): fields of view drawn uniformly.
+
+run:
+  run_name: pix2pix_eq_all_fov
+data:
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
+
+split:
+  group_by: fov                 # the unit kept whole: one field of view (all its z-slices)
+  stratify_by: [study]          # each study split by the ratios on its own: every study in every set
+  pin: {}                       # no giant studies pinned to train: they are divided like the others
+
+training:
+  study_balance: none           # uniform fields of view, as cv_eq16_all trained (the tile store ignored the
+                                # balance until 2026-12-03): studies 25 + 26 most of the draws

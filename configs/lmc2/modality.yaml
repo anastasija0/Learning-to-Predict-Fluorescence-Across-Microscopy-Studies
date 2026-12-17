@@ -1,0 +1,12 @@
+# LMC2 screening, D: ref.yaml conditioned on the input's modality (BF / PC / DIC, FiLM): physically different kinds
+# of contrast, and the challenge's file names give it at test time (image_X_<BF|PC|DIC>_z<k>).
+#   bash scripts/cv_lmc2.sh modality
+
+run:
+  run_name: lmc2_modality
+data:
+  dataset: lmc2
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
+
+model:
+  meta_features: [modality]     # meta_drop 0.1 (model.yaml): hidden at random in training, as an unknown modality

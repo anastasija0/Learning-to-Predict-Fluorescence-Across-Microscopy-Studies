@@ -1,0 +1,53 @@
+# LMC2 screening, R: a VQGAN instead of the U-Net (model/vqgan.py; the papers in docs/papers/vq, translation,
+# losses). The transmitted-light image is encoded, each 4x4 patch of it replaced by the nearest of 8192 learned codes,
+# and the codes decoded to the four organelles. Trained on loss.yaml's reconstruction loss (L1 + SSIM + PCC) + LPIPS +
+# the codebook losses + a PatchGAN term weighted adaptively (Esser et al. 2021), the GAN off for the first 5 epochs.
+# The rest is this folder's (schedule, tile store, validation, tuning). Against loss: does a codebook bottleneck with
+# a perceptual and adversarial loss beat the regression U-Net on the leaderboard's columns?
+#   bash scripts/cv_lmc2.sh vqgan      (trains arch vqgan whatever ARCHS says; SMOKE=1 first)
+# LPIPS needs the VGG16 weights: on the RCP server in LMC_TORCH_HOME (.env: /mnt/lib/scratch/gduric/torch_home,
+# /scratch/gduric/torch_home in pods); elsewhere python -m model.perceptual once on a machine with internet.
+
+run:
+  run_name: lmc2_vqgan
+data:
+  dataset: lmc2
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
+
+model:
+  arch: vqgan
+  equivariant: false            # the VQGAN's networks are plain convolutions
+  loss_l1: 1.0                  # loss.yaml's reconstruction loss
+  loss_ssim: 1.0
+  loss_pcc: 1.0
+  ndf: 64                       # the PatchGAN of pix2pix (70x70, 2.8M parameters)
+  d_layers: 3
+  gan_mode: vanilla             # Esser et al. eq. 5: log D(x) + log(1 - D(x^))
+preprocessing:
+  patch_size: 256               # divisible by f = 4 (257 is for the equivariant networks)
+training:
+  beta1: 0.5                    # Adam, as pix2pix and VQGAN
+
+vq:
+  ch: 64                        # widths 64 / 128 / 256 over the three levels: 14.4M parameters (VQGAN's 128: 56.1M);
+                                # ~10x the plain U-Net's forward time per patch (full-resolution residual blocks)
+  ch_mult: [1, 2, 4]            # two downsamplings: f = 4, a 64 x 64 grid of codes for a 256 px patch
+  res_blocks: 2                 # residual blocks per level (the decoder has 3)
+  attention: true               # one self-attention block in the middle of the encoder and of the decoder
+  norm: group                   # VQGAN's GroupNorm (batch: the training's statistics, no seams between tiles)
+  dropout: 0.0
+  z_channels: 64
+  quantizer: vq                 # vq = a learned codebook | fsq = finite scalar quantization (no codebook, no loss)
+  codebook_size: 8192
+  code_dim: 32                  # factorised, l2-normalised codes (Yu et al. 2021): more of the codebook in use
+  l2_norm: true
+  beta: 0.25                    # commitment weight (VQ-VAE, ViT-VQGAN)
+  ema: 0.0                      # 0.99: codes as moving averages (VQ-VAE appendix) instead of the codebook loss
+  estimator: rotation           # the rotation trick (Fifty et al. 2024) | ste (straight-through)
+  fsq_levels: [8, 8, 8, 6, 5]   # fsq only: ~2^14 implicit codes (Mentzer et al. Table 1)
+  codebook_weight: 1.0
+  lpips: 1.0                    # the perceptual term (Zhang et al. 2018); 0 = none
+  disc_weight: 1.0              # the GAN term, times the adaptive lambda
+  disc_start: 5                 # epochs before the GAN term and the discriminator start
+  adaptive: true
+  disc_conditional: true        # the discriminator also sees the input, as pix2pix's

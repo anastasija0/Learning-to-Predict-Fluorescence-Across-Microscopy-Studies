@@ -1,0 +1,35 @@
+# LMC2: the Light My Cells 2 experiment (the data the final submission is judged on). A copy of
+# configs/pix2pix_equivariant/model.yaml with the U-Net (no GAN) as the architecture: on LMC1 it beat pix2pix on PCC in every fold.
+#
+# pix2pix equivariant: the networks of the baseline, every layer replaced by its equivariant counterpart (escnn,
+# src/model/equivariant.py): the generator is equivariant to the group, the discriminator invariant.
+
+arch: unet                      # pix2pix | unet (the same generator without the GAN term)
+ngf: 64                         # the baseline's widths: the equivariant networks are sized to its parameter counts
+ndf: 64
+unet_depth: 0                   # 0 = the largest depth keeping patch_size exact (257 -> 8, as the baseline)
+d_layers: 3
+norm: batch                     # InnerBatchNorm in the equivariant networks
+dropout: true                   # FieldDropout
+gan_mode: vanilla
+lambda_l1: 100.0
+loss_l1: 1.0                    # the reconstruction loss of the baseline: L1
+loss_l2: 0.0
+loss_ssim: 0.0
+loss_pcc: 0.0
+equivariant: true
+group: D4                       # D4 (90° rotations and flips) | C4 | C8 | D8 (C8 / D8: approximate on a pixel grid)
+eq_kernel: 3                    # odd
+eq_fields: 16                   # regular fields of the first level (x8 channels for D4): 128 channels, 2x the
+                                # baseline's, 10.2M params. 0 = sized to the baseline's 54M params (37 fields,
+                                # 296 channels): ~21x the baseline's convolution work, ~10x slower per step.
+                                # Parameters (G / D with eq_d_fields alike), growing with the square of the width:
+                                #   16: 10.2M / 0.52M   24: 23.0M / 1.16M   32: 40.8M / 2.07M   37: 54.5M / 2.76M
+                                # the 32-field experiments: *_eq32.yaml, scripts/cv_lmc1_eq32.sh
+eq_d_fields: 16                 # the discriminator's: 0.52M params (0 = the baseline's 2.8M: 37 fields)
+eq_export: true                 # predict with the generator exported to plain PyTorch
+meta_features: []               # the input's metadata the generator is conditioned on (FiLM), e.g. [modality,
+                                # pixel_size, objective_na, objective_mag, z_step]; [] = none. The list and how
+                                # much of the catalog has each: python -m preprocessing.metadata --dataset lmc1
+meta_hidden: 64                 # hidden units of the MLP from the metadata to FiLM's scales and biases
+meta_drop: 0.1                  # training: each value hidden at random (new microscopes, missing values)

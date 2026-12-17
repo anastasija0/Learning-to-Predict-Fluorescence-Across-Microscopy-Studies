@@ -1,0 +1,19 @@
+# LMC2 screening, W: loss.yaml (L1 + SSIM + PCC) trained on targets denoised by a Gaussian of sigma 1 px: the cheap
+# control of denoise.yaml (Noise2Void). python -m model.n2v_check on 6 public LMC1 targets: at the budget of our runs
+# N2V does worse than a Gaussian of sigma 0.5-2 px on every one (J-invariant loss +34-650 %), with grid artefacts in
+# the nuclei; the best sigma is about 0.1 µm (0.5-0.75 px at 0.065 µm/px, 1-2 px at 0.1 µm/px). Validation, early
+# stopping, the tuning and the evaluation score the RAW targets, as in denoise.yaml.
+#   bash scripts/cv_lmc2.sh gauss
+
+run:
+  run_name: lmc2_gauss
+data:
+  dataset: lmc2
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
+
+model:
+  loss_l1: 1.0
+  loss_ssim: 1.0
+  loss_pcc: 1.0
+preprocessing:
+  target_denoise: gaussian:1.0

@@ -1,0 +1,20 @@
+# LMC2 screening, novel H: loss.yaml with the transfer-function swap (model/spectral.py). Each batch, half of the
+# input patches take on part of another patch's radial Fourier amplitude profile (another study's microscope:
+# condenser, aperture, camera), their phase (where the structures are) kept. Aimed at unseen studies (test study 3,
+# the validation-test gap). A radial multiplier commutes with rotations and flips: the D4 equivariance stays exact.
+# Against loss, fold 0 first:  FOLDS=0 bash scripts/cv_lmc2.sh otf
+
+run:
+  run_name: lmc2_otf
+data:
+  dataset: lmc2
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
+
+model:
+  loss_l1: 1.0
+  loss_ssim: 1.0
+  loss_pcc: 1.0
+
+preprocessing:
+  aug_p: 0.5                    # half of the patches
+  aug_otf: 1.0                  # λ ~ U(0, 1): from unchanged to the partner's whole radial profile

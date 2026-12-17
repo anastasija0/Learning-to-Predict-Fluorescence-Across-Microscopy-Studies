@@ -1,0 +1,15 @@
+# pix2pix equivariant: final evaluation on whole images of the test set (the val set if there is none), scored as the
+# organisers score. The same images for every experiment of scripts/cv_lmc1_steps.sh (the baseline's runs are
+# re-scored on them by its baseline-post step): slices at every focal plane, as the challenge's inputs.
+
+eval_pairs: 300                 # images predicted whole (0 = all), spread over the studies
+eval_z_mode: all                # all | middle | best
+eval_whole: false               # tiles of the training size, as the baseline evaluates. true = each image in one
+                                # pass, padded to 2^8*m+1 px: exactly equivariant, but a 2048 px image needs
+                                # 10+ GB at once (out of memory with two runs on a GPU), and every image size makes
+                                # cuDNN benchmark again; for --eval-only on a GPU of its own
+eval_stride: 0                  # tile stride (0 = patch_size // 2): the overlap the window blends over
+eval_window: {name: hann, power: 0.5}   # as the baseline: a softer Hann window, more overlap counted
+eval_batch: 16
+save_predictions: 5             # predictions saved as TIFF + PNG panel (per run: x 5 folds)
+eval_group_by: [study, modality, focus_band, microscope, label, cell_line, pixel_size, defocus_band]

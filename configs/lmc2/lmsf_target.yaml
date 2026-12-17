@@ -1,0 +1,22 @@
+# LMC2 screening, Q: loss.yaml (L1 + SSIM + PCC) with training targets whose local background is suppressed
+# (multiscale local mean suppression, src/preprocessing/variance.py): what is darker than half its local mean at any
+# of 5 scales is set to 0. Whole-image maps are cached in preprocessing.variance_cache, built during the first epoch.
+#   bash scripts/cv_lmc2.sh lmsf_target         (ARCHS=pix2pix: with the discriminator)
+
+run:
+  run_name: lmc2_lmsf_target
+data:
+  dataset: lmc2
+  data_backend: lmdb
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
+
+model:
+  arch: pix2pix
+  loss_l1: 1.0
+  loss_ssim: 1.0
+  loss_pcc: 1.0
+
+preprocessing:
+  lmsf_target: true
+  lmsf_radius: 25
+  lmsf_threshold: 0.5

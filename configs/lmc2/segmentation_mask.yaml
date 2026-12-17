@@ -1,0 +1,21 @@
+# LMC2 screening, P: loss.yaml (L1 + SSIM + PCC) with the input's foreground mask (Otsu on its local standard
+# deviation, radius 25 px, src/preprocessing/variance.py) as a second input channel, in training, evaluation and
+# inference alike. Whole-image maps are cached in preprocessing.variance_cache, built during the first epoch.
+#   bash scripts/cv_lmc2.sh segmentation_mask   (ARCHS=pix2pix: with the discriminator)
+
+run:
+  run_name: lmc2_segmentation_mask
+data:
+  dataset: lmc2
+  data_backend: lmdb
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
+
+model:
+  arch: pix2pix
+  loss_l1: 1.0
+  loss_ssim: 1.0
+  loss_pcc: 1.0
+
+preprocessing:
+  segmentation_mask: true
+  mask_radius: 25

@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lmc-pix2pix"
+version = "0.1.0"
+description = "Light My Cells: scraping the dataset and training pix2pix (transmitted light -> fluorescence)"
+requires-python = ">=3.9"
+dependencies = [
+    "numpy",
+    "requests>=2.31",
+    "tifffile>=2024.1",
+    "pyyaml>=6",
+    "pydantic>=2.7,<3",
+]
+
+[project.optional-dependencies]
+# torch is not listed: it comes from the Docker image (pytorch/pytorch) or is installed for your CUDA version
+train = [
+    "scikit-image>=0.22",
+    "scipy>=1.10",                     # blur of the input augmentation (preprocessing.aug_blur)
+    "matplotlib>=3.8",
+    "torchmetrics>=1.3",               # SSIM of the refocus loss (refocus.enabled)
+    "filelock>=3",                      # serialize publishing whole-image evaluations
+    "lmdb>=1.4",                       # the tiled LMDB store (data_backend: lmdb)
+    "zstandard>=0.22",
+    "imagecodecs>=2024.1.1,<2025",     # faster TIFF decoding (tifffile uses it); 2025+ needs numpy 2
+    "optuna>=3.6",                     # the hyperparameter search (python -m training.hpo)
+]
+dev = ["pytest>=7"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+catalog = ["schema.sql", "views.sql"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

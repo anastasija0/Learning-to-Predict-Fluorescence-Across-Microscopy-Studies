@@ -1,0 +1,17 @@
+# LMC2 screening, K: loss.yaml (L1 + (1 - SSIM) + (1 - PCC)) with eq32.yaml's networks twice as wide (32 fields:
+# 40.8M parameters, ~4x the convolution work of a step). In screening each helped on its own (test, 3 folds: eq32
+# with L1 0.651, loss 0.664, against ref's 0.644): do they add up?
+#   bash scripts/cv_lmc2.sh loss_eq32         (PER_GPU=1 if two 32-field runs don't fit on one GPU)
+
+run:
+  run_name: lmc2_loss_eq32
+data:
+  dataset: lmc2
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
+
+model:
+  loss_l1: 1.0
+  loss_ssim: 1.0
+  loss_pcc: 1.0
+  eq_fields: 32
+  eq_d_fields: 32

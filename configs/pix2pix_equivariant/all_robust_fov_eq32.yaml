@@ -1,0 +1,32 @@
+# pix2pix equivariant, 32 fields -> all four organelles, split by FIELD OF VIEW: all_robust_fov.yaml (balanced
+# training mix and augmentation) with all_eq32.yaml's networks (generator 40.8M parameters, discriminator 2.07M).
+# Its CV compares fold by fold with all_fov_eq32.yaml's (the same split and width):
+#   bash scripts/cv_lmc1_eq32.sh robust-fov         (FOLDS=k: one fold per job)
+
+run:
+  run_name: pix2pix_eq32_all_robust_fov
+data:
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
+
+split:                          # as all_fov.yaml
+  group_by: fov
+  stratify_by: [study]
+  pin: {}
+
+model:                          # as all_eq32.yaml
+  eq_fields: 32
+  eq_d_fields: 32
+
+training:                       # as all_robust.yaml
+  study_balance: sqrt
+  balance_by: [study]
+  organelle_balance: sqrt
+
+preprocessing:                  # as all_robust.yaml
+  aug_p: 0.5
+  aug_scale: 0.4
+  aug_blur: 1.5
+  aug_contrast: 0.3
+  aug_brightness: 0.1
+  aug_gamma: 0.3
+  aug_noise: 0.03

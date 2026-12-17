@@ -1,0 +1,23 @@
+# LMC2 screening, R: loss.yaml (L1 + SSIM + PCC) with every image resampled to one physical pixel size. The studies
+# range from 0.05 to 0.33 µm/px, so a 257 px patch covers 13 to 85 µm: at 100x it holds about one nucleus without the
+# cell around it, at 20x a dozen. Each training patch is now a window of round(257 x 0.13 / the image's pixel size)
+# native px resized to 257 (patches.py; the tile store stays at native resolution, its caches are reused). Validation,
+# tuning and evaluation predict at 0.13 µm and resize back, so the metrics are still computed at native size.
+# Pixel sizes outside 0.02-0.6 µm (placeholders such as 1.0) are not trusted: those studies stay native, with a
+# warning; without metadata the size is estimated as 6.5 µm / the objective's magnification.
+# 0.13 µm: a nucleus (12-20 µm) spans 90-150 px, the patch 33 µm; 100x images shrink 2x, which the metric hardly
+# pays for (the target against its own sigma = 4 px blur still scores SSIM 0.88), 20x images grow 2.5x.
+#   bash scripts/cv_lmc2.sh scale
+
+run:
+  run_name: lmc2_scale
+data:
+  dataset: lmc2
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
+
+model:
+  loss_l1: 1.0
+  loss_ssim: 1.0
+  loss_pcc: 1.0
+preprocessing:
+  pixel_size_um: 0.13

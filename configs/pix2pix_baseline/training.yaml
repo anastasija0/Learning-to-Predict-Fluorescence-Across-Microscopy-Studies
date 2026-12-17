@@ -1,0 +1,27 @@
+# pix2pix baseline: training. Adam, constant learning rate for `epochs`, then linear decay to 0.
+# For the U-Net alone the usual choices are beta1 0.9 and lr_policy plateau (with early stopping, validation.yaml);
+# the baseline keeps everything as pix2pix, so that UNet vs pix2pix differs only in the loss.
+
+seed: 42
+device: auto                    # auto | cuda | cpu
+epochs: 100
+epochs_decay: 100
+samples_per_epoch: 2000         # images per epoch -> 2000 * 4 = 8000 patches
+batch_images: 4                 # -> batches of 16 patches
+lr: 0.0002
+lr_d: 0.0                       # discriminator lr (0 = lr; TTUR: e.g. 0.0004)
+beta1: 0.5                      # Adam beta1: 0.5 for GANs (DCGAN), 0.9 usually otherwise
+optimizer: adam                 # adam | adamw
+weight_decay: 0.0
+lr_policy: linear               # linear (constant `epochs`, then decay over epochs_decay) | cosine | plateau | constant
+plateau_factor: 0.5             # plateau: lr * factor when val best_metric hasn't improved for plateau_patience epochs
+plateau_patience: 10
+study_balance: sqrt             # big studies would otherwise be most of what the model sees (LMC1, uniform fields
+balance_by: [study]             # of view: studies 25 + 26 are 87% of the draws; sqrt: ~38-50%); data_backend lmdb
+                                # counts fields of view, tiff input slices. none = the CVs before 2026-12-03 (lmdb)
+organelle_balance: none         # sqrt: tubulin / actin inputs drawn more often (LMC1 with study sqrt: 7% / 0.5% of
+                                # the draws -> 31% / 11%); equal: about as often as nucleus
+                                # (configs/pix2pix_equivariant/all_robust.yaml: sqrt)
+amp: false                      # mixed precision (CUDA)
+num_workers: 8
+max_bad_files: 50

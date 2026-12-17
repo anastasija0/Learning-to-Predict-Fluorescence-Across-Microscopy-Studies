@@ -1,0 +1,27 @@
+# LMC2: the Light My Cells 2 experiment (the data the final submission is judged on). A copy of
+# configs/pix2pix_equivariant/evaluation.yaml with 600 test images (11 studies: ~55 each, 150-500 per organelle).
+#
+# pix2pix equivariant: final evaluation on whole images of the test set (the val set if there is none), scored as the
+# organisers score. The same images for every experiment of scripts/cv_lmc1_steps.sh (the baseline's runs are
+# re-scored on them by its baseline-post step): slices at every focal plane, as the challenge's inputs.
+
+eval_pairs: 600                 # images predicted whole (0 = all), spread over the studies
+eval_z_mode: all                # all | middle | best
+eval_whole: false               # tiles of the training size, as the baseline evaluates. true = each image in one
+                                # pass, padded to 2^8*m+1 px: exactly equivariant, but a 2048 px image needs
+                                # 10+ GB at once (out of memory with two runs on a GPU), and every image size makes
+                                # cuDNN benchmark again; for --eval-only on a GPU of its own
+eval_stride: 0                  # tile stride (0 = patch_size // 2): the overlap the window blends over
+eval_window: {name: hann, power: 0.5}   # as the baseline: a softer Hann window, more overlap counted
+eval_batch: 16
+save_predictions: 5             # predictions saved as TIFF + PNG panel (per run: x 5 folds)
+eval_group_by: [study, modality, focus_band, microscope, label, cell_line, pixel_size, defocus_band]
+# feature-space metrics (src/validation/features.py): prediction vs target in the features of a ViT-S pretrained on
+# fluorescence images (STED-FM's). Off here; existing runs are scored without retraining by
+# python -m validation.features --cv ... --weights jump random
+fm_weights: ""                  # jump (JUMP Cell Painting: DNA, mitochondria, actin among its stains; the one to start
+                                # from) | hpa | sted | sim (downloaded the first time into data/models), a checkpoint
+                                # file, random (the control); '' = off
+fm_pool: mean                   # mean of the patch tokens, as STED-FM's own "avg" embedding
+fm_crop: 224                    # STED-FM's pretraining size
+fm_pixel_um: 0.0                # 0 = each image at its native pixel size (ours: 0.05-0.33 µm)

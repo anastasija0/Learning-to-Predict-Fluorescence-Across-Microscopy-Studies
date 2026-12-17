@@ -1,0 +1,13 @@
+# Matched to loss.yaml with ARCHS=pix2pix. The generator receives the input
+# plane's variance divided by its mean through the existing FiLM encoder.
+run:
+  run_name: lmc2_sharpness
+data:
+  dataset: lmc2
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
+model:
+  arch: pix2pix
+  loss_l1: 1.0
+  loss_ssim: 1.0
+  loss_pcc: 1.0
+  meta_features: [sharpness]

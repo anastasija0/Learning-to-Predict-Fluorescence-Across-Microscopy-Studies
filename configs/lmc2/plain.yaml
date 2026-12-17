@@ -1,0 +1,15 @@
+# LMC2 screening, F: ref.yaml without the equivariance: the baseline's plain U-Net (ngf 64: 54.4M parameters), with
+# everything else as ref (schedule, loss, validation, tuning). Does the D4 equivariance still pay on LMC2?
+#   bash scripts/cv_lmc2.sh plain
+
+run:
+  run_name: lmc2_plain
+data:
+  dataset: lmc2
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
+
+model:
+  equivariant: false
+preprocessing:
+  patch_size: 256               # the plain U-Net halves the patch 8 times: 256 as the baseline (257 is for the
+                                # equivariant networks, whose stride-2 levels stay odd)

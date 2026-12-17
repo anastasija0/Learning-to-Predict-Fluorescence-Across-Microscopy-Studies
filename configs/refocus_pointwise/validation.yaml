@@ -1,0 +1,18 @@
+# refocus pointwise (Lie group): validation during training. Fixed patches of the val set (curves, samples/), and whole val
+# images predicted as the final evaluation predicts them and scored as the organisers score (val_whole): those
+# pick best.pt and stop early, so the checkpoint is chosen on the metric that is reported.
+
+val_every: 1                    # epochs between validations
+val_pairs: 64                   # validation images for the patches, fixed for the whole run ...
+val_tiles_per_image: 4          # ... and patches of each
+val_whole: 24                   # whole validation images (eval_z_mode slices, spread over the studies); 0 = patches
+best_metric: ssim_pcc           # the mean of SSIM and PCC (official normalisation); MAE and E_dist blow up on
+                                # near-empty targets (validation/metrics.py), so they don't choose
+n_samples: 6                    # patches shown in samples/epoch_XXX.png
+keep_every: 0                   # also keep the generator every N epochs (0 = only latest / best)
+
+# early stopping on the val best_metric (src/training/early_stop.py); best.pt is the best epoch either way
+early_stop_patience: 7          # as the baseline's CV
+early_stop_min_delta: 0.001     # smaller gains don't count
+early_stop_start: -1            # -1 = `epochs` with lr_policy linear: the wait counts in the decay phase only
+early_stop_smooth: 0.6          # EMA of the metric, so that noise doesn't stop it

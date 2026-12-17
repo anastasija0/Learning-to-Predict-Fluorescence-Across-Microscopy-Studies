@@ -1,0 +1,18 @@
+# refocus pointwise -> stage 1: pretrain the refocusing (E, R, D_BF, focus head) on pairs of slices.
+# Run: python3 -m training.train --config configs/refocus_pointwise/pretrain.yaml --dataset lmc1
+# No fluorescence loss, no discriminator: every stack with a target of any organelle is used. best.pt is the
+# epoch with the lowest validation refocus L1; there is no final evaluation. Then train joint.yaml from it.
+
+run:
+  run_name: refocus_pw_pretrain
+training:
+  stage: pretrain_refocus
+  epochs: 20                    # shorter than joint: only E, R, D_BF and the focus head learn here
+  epochs_decay: 10
+validation:
+  early_stop_patience: 5        # on the validation refocus L1 (the refocused bright field), in the decay phase
+data:
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
+
+split:
+  pin: {train: [25, 26]}        # as pix2pix_equivariant/all.yaml: the same split

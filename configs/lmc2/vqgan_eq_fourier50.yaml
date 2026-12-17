@@ -1,0 +1,53 @@
+# A single A100-80GB, fresh fold 0. The generator and conditional PatchGAN
+# together have 49,999,999 learned parameters. The four targets share the encoder.
+run:
+  run_name: lmc2_vqgan_eq_fourier50
+data:
+  dataset: lmc2
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
+  data_backend: lmdb
+  lmdb_readahead: true
+split:
+  folds: 5
+  fold: 0
+model:
+  arch: vqgan
+  equivariant: true
+  group: D4
+  ndf: 55
+  d_layers: 3
+  norm: batch
+  loss_l1: 1.0
+  loss_ssim: 1.0
+  loss_pcc: 1.0
+  loss_complex_fourier: 0.1   # initial coefficient, calibrated on training crops for the server run
+preprocessing:
+  patch_size: 257
+training:
+  epochs: 25
+  epochs_decay: 25
+  batch_images: 2
+  samples_per_epoch: 1024
+  organelle_balance: sqrt
+  lr: 0.0001
+  lr_d: 0.0001
+validation:
+  val_whole: 16
+  best_metric: ssim_pcc
+evaluation:
+  eval_batch: 2
+vq:
+  ch: 64
+  eq_fields: 28
+  ch_mult: [1, 2, 4, 7]
+  z_channels: 126             # round(28 * 126 / 64) = 55 regular latent fields
+  res_blocks: 2
+  attention: true
+  norm: batch
+  quantizer: fsq
+  fsq_levels: [5, 4, 4, 3, 3, 3, 3, 3, 3]
+  lpips: 0.0
+  disc_conditional: true
+  adaptive: true
+  disc_weight: 0.3
+  disc_start: 5

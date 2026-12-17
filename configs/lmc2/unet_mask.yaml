@@ -1,0 +1,15 @@
+# Matched to the combined-loss D4 U-Net screen, with an input foreground mask.
+run:
+  run_name: lmc2_unet_mask
+data:
+  dataset: lmc2
+  data_backend: lmdb
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
+model:
+  arch: unet
+  loss_l1: 1.0
+  loss_ssim: 1.0
+  loss_pcc: 1.0
+preprocessing:
+  segmentation_mask: true
+  mask_radius: 25

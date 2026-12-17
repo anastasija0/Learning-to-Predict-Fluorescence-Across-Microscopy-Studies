@@ -1,0 +1,15 @@
+# pix2pix baseline: validation during training, on fixed patches of the val set.
+
+val_every: 1                    # epochs between validations
+val_pairs: 64                   # validation images, fixed for the whole run ...
+val_tiles_per_image: 4          # ... and patches of each
+best_metric: ssim               # checkpoints/best.pt: the best validation <metric>
+n_samples: 6                    # patches shown in samples/epoch_XXX.png
+keep_every: 0                   # also keep the generator every N epochs (0 = only latest / best)
+
+# early stopping on val best_metric (src/training/early_stop.py); best.pt is the best epoch either way
+early_stop_patience: 0          # epochs without improvement before stopping (0 = off; e.g. 20 pix2pix, 10 unet)
+early_stop_min_delta: 0.001     # smaller gains don't count
+early_stop_start: -1            # the wait counts only after this epoch; -1 = `epochs` with lr_policy linear (the
+                                # decay phase: a GAN's scores oscillate at constant lr), else 0
+early_stop_smooth: 0.0          # EMA of the metric (e.g. 0.6) so that noise doesn't stop it

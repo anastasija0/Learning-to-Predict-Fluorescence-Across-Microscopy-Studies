@@ -1,0 +1,25 @@
+# LMC2 screening, novel J: loss.yaml with every input divided by its own illumination background before it is
+# normalised (preprocessing.input_background: poly, src/preprocessing/images.py). The background is exp(a quadratic
+# of the position) fitted to the log medians of 16 x 16 blocks of the WHOLE image, blocks off the fit left out: the
+# lamp's falloff, an off-centre lamp, a tilt, never the cells (6 coefficients over the field of view). Unlike an
+# augmentation it also runs on the test images, so it can help with unseen microscopes. Targets unchanged (they are
+# scored as they are). On 261 LMC2 inputs (3 a study) the block medians span 9% (p5-p95) in a typical slice, more
+# than 20% in 15% of them, more than 40% in 2%; the quadratic takes out ~40% of that variation (degrees 3-4: +5%).
+# The first run reads every training slice once to fit its background (cached in cache_dir: SMOKE=1 builds it).
+# Against loss, fold 0 first:  FOLDS=0 bash scripts/cv_lmc2.sh background
+
+run:
+  run_name: lmc2_background
+data:
+  dataset: lmc2
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
+
+model:
+  loss_l1: 1.0
+  loss_ssim: 1.0
+  loss_pcc: 1.0
+
+preprocessing:
+  input_background: poly
+  input_background_grid: 16     # 128 px blocks on 2048 px images
+  input_background_degree: 2

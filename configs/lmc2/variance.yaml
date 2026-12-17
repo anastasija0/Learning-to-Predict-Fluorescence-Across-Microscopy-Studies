@@ -1,0 +1,22 @@
+# LMC2 screening, O: loss.yaml (L1 + SSIM + PCC) with the L1 term weighted per pixel by 1 + 2 x the target's local
+# variance (radius 100 px, src/preprocessing/variance.py): the structured parts of each target count more than its
+# flat background. Whole-image maps are cached in preprocessing.variance_cache, built during the first epoch.
+#   bash scripts/cv_lmc2.sh variance            (ARCHS=pix2pix: with the discriminator)
+
+run:
+  run_name: lmc2_variance
+data:
+  dataset: lmc2
+  data_backend: lmdb
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
+
+model:
+  arch: pix2pix
+  loss_l1: 1.0
+  loss_ssim: 1.0
+  loss_pcc: 1.0
+
+preprocessing:
+  target_variance: true
+  variance_radius: 100
+  variance_alpha: 2.0

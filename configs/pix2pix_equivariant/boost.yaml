@@ -1,0 +1,8 @@
+# pix2pix equivariant: boosting (src/model/boost.py). With stages > 1, python -m training.cv trains, per fold, stage 1 (the
+# model of this experiment), then a new generator on top of it that corrects the frozen stages before it:
+# F_k = F_(k-1) + 2 * shrinkage * G_k(x, F_(k-1)(x)), stage k's runs named <run_name>_boost<k>. Or --boost-stages N.
+
+stages: 1                       # 1 = no boosting
+prev: ""                        # set per stage by training.cv (the previous stage's run folder)
+shrinkage: 1.0                  # the boosting learning rate: each stage's correction is scaled by it
+prev_input: true                # the new stage also sees the previous stages' prediction (false: the image alone)

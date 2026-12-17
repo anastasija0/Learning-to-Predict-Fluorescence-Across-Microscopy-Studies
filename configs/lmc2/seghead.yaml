@@ -1,0 +1,23 @@
+# LMC2 screening, U: loss.yaml with a segmentation head: the generator also outputs, per organelle, a mask of where
+# the organelle is, trained with BCE + soft Dice against the target's Otsu mask (src/model/seghead.py; only patches
+# whose target has structure count). The masks share the whole network with the intensities: the decoder has to
+# represent where the organelles are, not only how bright the pixels are, a multi-task signal that L1 + SSIM + PCC on
+# mostly-background targets gives weakly. metrics.csv logs seg_bce / seg_dice; the evaluation scores the intensities
+# (with the shape metrics), not the masks themselves (model.seghead.predict_masks gives them for a batch).
+# seg_gate > 0 multiplies each prediction by mask^seg_gate at inference (dims what the head calls background);
+# 0 here: first see whether the shared training helps by itself.
+#   bash scripts/cv_lmc2.sh seghead
+
+run:
+  run_name: lmc2_seghead
+data:
+  dataset: lmc2
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
+
+model:
+  loss_l1: 1.0
+  loss_ssim: 1.0
+  loss_pcc: 1.0
+  seg_head: true
+  loss_seg: 1.0                 # x lambda_l1 in pix2pix, as the reconstruction
+  seg_gate: 0.0

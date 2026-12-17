@@ -1,0 +1,19 @@
+# LMC2 screening, N1: loss.yaml with single-scale Haar wavelet energy as a second input channel.
+#   bash scripts/cv_lmc2.sh wavelet_n1
+
+run:
+  run_name: lmc2_wavelet_n1
+data:
+  dataset: lmc2
+  data_backend: lmdb
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
+
+model:
+  arch: pix2pix
+  loss_l1: 1.0
+  loss_ssim: 1.0
+  loss_pcc: 1.0
+
+preprocessing:
+  wavelet_mode: energy
+  wavelet_levels: [1]

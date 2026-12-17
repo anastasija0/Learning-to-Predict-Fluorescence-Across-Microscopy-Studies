@@ -1,0 +1,34 @@
+# pix2pix equivariant -> all four organelles, trained for studies it hasn't seen: all.yaml plus a balanced training
+# mix and augmentation. Everything else is all.yaml's, so its CV compares fold by fold with
+# runs/cv_eq16_all_lmc1_study_5fold (all.yaml, the same split and folds):
+#   bash scripts/cv_lmc1_steps.sh robust            (FOLDS=k: one fold per job, as the other steps)
+# Compare per organelle and per study (eval_*/metrics.json: by_organelle, by_study; eval_*/per_image.csv): the
+# headline SSIM / PCC average the images, 88% of them nucleus and mitochondria.
+#
+# Why (the LMC1 study-split CVs, 2026-12-03): tubulin scores SSIM .07 on unseen study 4 but .54 when other images
+# of study 4 trained (fov split); the tile store drew studies 25 + 26 87% of the time, tubulin 7% and actin 0.5%;
+# the only augmentation, flips and rotations, is a no-op for the D4-equivariant networks.
+
+run:
+  run_name: pix2pix_eq_all_robust
+data:
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
+
+split:
+  pin: {train: [25, 26]}        # as all.yaml: the same folds
+
+training:
+  study_balance: sqrt           # studies 25 + 26: 87% of the draws -> 38% (with the organelle balance)
+  balance_by: [study]
+  organelle_balance: sqrt       # tubulin 7% -> 31%, actin 0.5% -> 11% of the draws (equal: actin's 10 fields of
+                                # view would be a third of them)
+
+preprocessing:
+  aug_p: 0.5                    # each augmentation below on half of the patches
+  aug_scale: 0.4                # zoom 0.67x-1.49x: LMC1's pixel sizes differ up to 3x between studies (study 4:
+                                # 0.06 µm, the training tubulin 0.10-0.11); 257 px patches from windows up to 383
+  aug_blur: 1.5                 # input only: defocus, a lower NA
+  aug_contrast: 0.3             # input only: 0.74x-1.35x contrast
+  aug_brightness: 0.1
+  aug_gamma: 0.3
+  aug_noise: 0.03

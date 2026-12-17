@@ -1,0 +1,17 @@
+# LMC2 screening, T: loss.yaml with multi-scale SSIM in place of SSIM (L1 + (1 - MS-SSIM) + (1 - PCC); Wang et al.
+# 2003, Zhao et al. 2017). The 11 px window of SSIM sees edges and noise, not whether a nucleus is there; MS-SSIM's
+# coarse scales do: half of the objects missing costs 0.88 of the "nothing predicted" penalty (SSIM: 0.63), a
+# sigma = 4 px blur 0.05 (SSIM: 0.20). It still scores the leaderboard's SSIM, at scale 1.
+#   bash scripts/cv_lmc2.sh msssim
+
+run:
+  run_name: lmc2_msssim
+data:
+  dataset: lmc2
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
+
+model:
+  loss_l1: 1.0
+  loss_ssim: 0.0
+  loss_msssim: 1.0
+  loss_pcc: 1.0

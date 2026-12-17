@@ -1,0 +1,19 @@
+# LMC2 screening, N4: loss.yaml with Haar wavelet energy at four spatial scales (dilations 1, 2, 4 and 8).
+#   bash scripts/cv_lmc2.sh wavelet_n4
+
+run:
+  run_name: lmc2_wavelet_n4
+data:
+  dataset: lmc2
+  data_backend: lmdb
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
+
+model:
+  arch: pix2pix
+  loss_l1: 1.0
+  loss_ssim: 1.0
+  loss_pcc: 1.0
+
+preprocessing:
+  wavelet_mode: energy
+  wavelet_levels: [1, 2, 3, 4]

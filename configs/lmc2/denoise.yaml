@@ -1,0 +1,24 @@
+# LMC2 screening, M: loss.yaml (L1 + SSIM + PCC) trained on denoised targets (src/model/denoise.py): a Noise2Void
+# network trained first on the run's own training targets (self-supervised, ~10-15 min on the GPU), then applied to
+# every training batch's targets. Validation, early stopping and the evaluation score the RAW targets.
+# SSIM is far below PCC on several studies: the noise of the targets costs SSIM. In pix2pix the discriminator can
+# also no longer tell real pairs by their noise.
+#   ARCHS=pix2pix bash scripts/cv_lmc2.sh denoise
+# Control (cheaper, no network): target_denoise: gaussian:1.0
+# python -m model.n2v_check --tiff (2026-12-12, 6 public LMC1 targets): at this budget N2V does worse than
+# a Gaussian of sigma 0.5-2 px on every one (J-invariant loss +34-650 %), with grid artefacts
+# in the nuclei: prefer gaussian:1.0.
+
+run:
+  run_name: lmc2_denoise
+data:
+  dataset: lmc2
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
+
+model:
+  loss_l1: 1.0
+  loss_ssim: 1.0
+  loss_pcc: 1.0
+preprocessing:
+  target_denoise: n2v
+  n2v_steps: 2000               # batches of 16 patches, 2 crops of 128 px each

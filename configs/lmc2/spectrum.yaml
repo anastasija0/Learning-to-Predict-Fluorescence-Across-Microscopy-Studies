@@ -1,0 +1,17 @@
+# LMC2 screening, novel I: loss.yaml with a radial power-spectrum term in the loss (model/spectral.py): the log
+# power per ring of the standardised prediction against the target's, periods of 4 px and more. Phase-free, it asks
+# only for the target's sharpness: aimed at predictions smoother than their targets, where SSIM drops while PCC stays
+# high (test study 78, mitochondria and tubulin).
+# Against loss, fold 0 first:  FOLDS=0 bash scripts/cv_lmc2.sh spectrum
+
+run:
+  run_name: lmc2_spectrum
+data:
+  dataset: lmc2
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
+
+model:
+  loss_l1: 1.0
+  loss_ssim: 1.0
+  loss_pcc: 1.0
+  loss_spectral: 0.2            # its term is ~1 at the start; L1, 1 - SSIM, 1 - PCC end near 0.15, 0.35, 0.45

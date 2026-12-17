@@ -1,0 +1,12 @@
+# LMC2 screening, A: the reference. The D4-equivariant U-Net (16 fields, 10.2M parameters) for all four organelles,
+# L1 loss, this folder's settings (study_balance sqrt; flips and rotations only). Each other file changes one thing:
+#   loss.yaml (B)  robust.yaml (C)  modality.yaml (D)  eq32.yaml (E)  plain.yaml (F)
+# Judged as the challenge ranks (python -m validation.leaderboard, scripts/cv_lmc2.sh board): 14 columns, nucleus and
+# mitochondria 10 of them.
+#   bash scripts/cv_lmc2.sh ref          (MODE=screen: 3 folds, 25 + 25 epochs; MODE=full: 5 folds, 50 + 50)
+
+run:
+  run_name: lmc2_ref
+data:
+  dataset: lmc2
+  organelles: [Nucleus, Mitochondria, Tubulin, Actin]
