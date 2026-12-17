@@ -59,6 +59,13 @@ after the split. Training patches come from 512-pixel tiles where the target has
 - **Corrections.** Flat-field and quadratic background division, Fourier amplitude mixing, radial profile exchange,
   and Noise2Void or Gaussian denoising of the training targets.
 
+![Final model: the input plane is resampled, four Haar energy maps are appended, and an eight-level D4-equivariant U-Net predicts one output per structure](assets/architecture.png)
+
+*Final model. Each plane is resampled to 0.13 µm per pixel, and four D4-symmetrised Haar energy maps (dilations 1,
+2, 4 and 8 pixels) are appended. An eight-level D4-equivariant U-Net maps the five channels to one output per
+structure; outputs without a measured target are left out of the loss. The decoder mirrors the encoder. The input
+and the predicted nuclei are those of the phase-contrast example under [Results](#results).*
+
 **Protocol.**
 - **Split.** 11 fixed test studies; five large studies always in training; the other 71 dealt into five validation
   folds stratified by modality. Each configuration was trained once on each of folds 0–2. Training, early stopping
@@ -174,6 +181,9 @@ PCC 0.850). Study 17, field 236, plane 9.*
   Differences below about 0.010 may be noise.
 - The combined effect of scale and texture cannot be fully separated from interpolation, field-of-view and training
   effects. Likewise, the full schedule's gain cannot be attributed solely to its larger budget.
+- Single actin filaments (5–9 nm) and microtubules (25 nm) are far thinner than the resolution limit of light
+  microscopy, about 0.2 µm (Alberts et al., *Molecular Biology of the Cell*, 6th ed., 2014). This may explain the
+  missed fibres in the actin example and limits use at the level of single filaments.
 - SSIM and PCC ignore global intensity and can reward leaving uncertain structures out. Predicted images should be
   labelled as synthetic, and quantitative biological conclusions checked against measured fluorescence.
 
